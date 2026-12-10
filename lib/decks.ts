@@ -69,7 +69,7 @@ const CS166_SECTIONS: DeckDefinition[] = [
     section: "final-spr11",
     title: "Final Spring 2011",
     kind: "drill",
-    description: "CS166-01 Final, Spring 2011, question 1 (9 points): the simplified SSL protocol. Part (a) is who is authenticated. Part (b) removes the nonces and sets K = h(S). Later problems from that exam were not publicly available.",
+    description: "CS166-01 Final, Spring 2011, every sub-part: SSL, the man-in-the-middle, IKE symmetric main mode, Kerberos, GSM, the canary, malware detection, the heap overflow, the stack overflow past a serial check, the serial-number patch, and the 10-character linearization. Diagrams and code are on the cards.",
     questions: CS166_FINAL_SPR11,
   },
   {
@@ -322,7 +322,7 @@ export const COURSES: Record<string, CourseDefinition> = {
   cs166: {
     slug: "cs166",
     title: "CS 166",
-    description: "Information Security. Final review, the Spring 2011 final (question 1), the Stamp book (Chapters 6 to 12), and the Test 2 practice sections.",
+    description: "Information Security. Final review, the Spring 2011 final, the Stamp book (Chapters 6 to 12), and the Test 2 practice sections.",
     sections: CS166_SECTIONS,
   },
   cs156: {

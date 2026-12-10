@@ -9,6 +9,7 @@ import { CS166_FINAL_REVIEW } from "@/data/cs166-final-review";
 import { CS166_FINAL_SPR11 } from "@/data/cs166-final-spr11";
 import { CS166_MIDTERM_1 } from "@/data/cs166-midterm-1";
 import { CS166_MIDTERM_2 } from "@/data/cs166-midterm-2";
+import { CS166_GRAND_FINAL } from "@/data/cs166-grand-final";
 import { FINAL_VARIANT_A } from "@/data/final-variant-a";
 import { FINAL_VARIANT_B } from "@/data/final-variant-b";
 import { HW_ASSIGNMENT_6 } from "@/data/hw-assignment-6";
@@ -353,6 +354,7 @@ export const COURSES: Record<string, CourseDefinition> = {
     title: "CS 166",
     description: "Information Security. Final review, this semester's Midterm 1 and Midterm 2, the Spring 2011 final, the Stamp book (Chapters 6 to 12), and the Test 2 practice sections.",
     exams: [
+      { href: "/cs166/grand-final", label: "GRAND_FINAL" },
       { href: "/cs166/final-spr11/exam", label: "Exam: Spring 2011 Final" },
       { href: "/cs166/midterm-1/exam", label: "Exam: Midterm 1" },
       { href: "/cs166/midterm-2/exam", label: "Exam: Midterm 2" },
@@ -379,8 +381,18 @@ export const COURSES: Record<string, CourseDefinition> = {
   },
 };
 
+const GRAND_FINAL_DECK: DeckDefinition = {
+  slug: "cs166/grand-final",
+  courseSlug: "cs166",
+  section: "grand-final",
+  title: "GRAND_FINAL",
+  kind: "drill",
+  description: "Every multiple choice question from the CS 166 exams, in source order until shuffle is turned on.",
+  questions: CS166_GRAND_FINAL,
+};
+
 export const DECKS: Record<string, DeckDefinition> = Object.fromEntries(
-  [...CS166_SECTIONS, ...CS156_SECTIONS, ...LLM_SECTIONS, ...LEETCODE_SECTIONS].map((section) => [section.slug, section]),
+  [GRAND_FINAL_DECK, ...CS166_SECTIONS, ...CS156_SECTIONS, ...LLM_SECTIONS, ...LEETCODE_SECTIONS].map((section) => [section.slug, section]),
 );
 
 export function getCourse(slug: string): CourseDefinition | undefined {

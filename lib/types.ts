@@ -7,6 +7,8 @@ export type Question = {
   chapter?: string;
   /** Finer topic shown on the card when chapter is a section-level filter. */
   topic?: string;
+  /** Short source label shown above an exam-quiz prompt. */
+  examTag?: string;
   prompt: string;
   answer: string;
   answerImage?: string;

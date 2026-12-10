@@ -18,6 +18,7 @@ type Save = {
   marks: Record<string, Mark>;
   drafts: Record<string, string>;
   picks: Record<string, number[]>;
+  shuffled?: boolean;
   phase: "quiz" | "score";
 };
 
@@ -39,6 +40,17 @@ function readSave(deckSlug: string): Save | null {
   }
 }
 
+function shuffleCopy(ids: string[]) {
+  const next = [...ids];
+  for (let i = next.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const swap = next[i];
+    next[i] = next[j] as string;
+    next[j] = swap as string;
+  }
+  return next;
+}
+
 function writeSave(deckSlug: string, save: Save | null) {
   if (!save) localStorage.removeItem(storageKey(deckSlug));
   else localStorage.setItem(storageKey(deckSlug), JSON.stringify(save));
@@ -58,7 +70,15 @@ function isSelectAll(question: Question): boolean {
   return (question.correctIndices?.length ?? 0) > 1;
 }
 
-export function ExamQuiz({ deckSlug, title }: { deckSlug: string; title: string }) {
+export function ExamQuiz({
+  deckSlug,
+  title,
+  allowShuffle = false,
+}: {
+  deckSlug: string;
+  title: string;
+  allowShuffle?: boolean;
+}) {
   const deck = getDeck(deckSlug);
   const questions = deck?.questions ?? [];
   const byId = new Map(questions.map((question) => [question.id, question]));
@@ -68,9 +88,12 @@ export function ExamQuiz({ deckSlug, title }: { deckSlug: string; title: string 
   const [revealed, setRevealed] = useState(false);
   const [more, setMore] = useState(false);
   const [pending, setPending] = useState<number[]>([]);
+  const [shuffleOn, setShuffleOn] = useState(false);
 
   useEffect(() => {
-    setSave(readSave(deckSlug));
+    const loaded = readSave(deckSlug);
+    setSave(loaded);
+    setShuffleOn(Boolean(loaded?.shuffled));
     setReady(true);
   }, [deckSlug]);
 
@@ -87,21 +110,39 @@ export function ExamQuiz({ deckSlug, title }: { deckSlug: string; title: string 
     );
   }
 
-  function start(ids: string[], keepDrafts: boolean) {
+  function start(ids: string[], keepDrafts: boolean, shuffle = shuffleOn) {
     setRevealed(false);
     setMore(false);
+    const order = shuffle ? shuffleCopy(ids) : [...ids];
     setSave({
-      ids,
+      ids: order,
       index: 0,
       marks: {},
       drafts: keepDrafts ? (save?.drafts ?? {}) : {},
       picks: {},
-      phase: ids.length ? "quiz" : "score",
+      shuffled: shuffle,
+      phase: order.length ? "quiz" : "score",
     });
   }
 
   function restart() {
     start(questions.map((question) => question.id), false);
+  }
+
+  function flipShuffle() {
+    const next = !shuffleOn;
+    setShuffleOn(next);
+    if (!save) return;
+    const source = questions.map((question) => question.id);
+    setRevealed(false);
+    setMore(false);
+    setSave({
+      ...save,
+      shuffled: next,
+      ids: next ? shuffleCopy(source) : source,
+      index: 0,
+      phase: source.length ? "quiz" : "score",
+    });
   }
 
   const current = save && save.phase === "quiz" ? byId.get(save.ids[save.index] ?? "") : undefined;
@@ -173,8 +214,17 @@ export function ExamQuiz({ deckSlug, title }: { deckSlug: string; title: string 
         <p className="font-mono text-xs tracking-wide text-stone-500 uppercase">Exam</p>
         <h1 className="text-2xl font-semibold text-stone-900">{title}</h1>
         <p className="text-sm leading-6 text-stone-600">
-          {questions.length} questions, in exam order. Reveal the key, then mark it.
+          {questions.length} questions{allowShuffle && !shuffleOn ? ", grouped by source" : ""}. Multiple choice is a tap. Free response: type, then reveal.
         </p>
+        {allowShuffle ? (
+          <button
+            type="button"
+            className="min-h-12 w-full rounded-lg border border-stone-300 bg-white px-3 text-base text-stone-900"
+            onClick={() => setShuffleOn((on) => !on)}
+          >
+            Shuffle: {shuffleOn ? "on" : "off"}
+          </button>
+        ) : null}
         <Button type="button" className="min-h-12 w-full" disabled={!ready} onClick={restart}>
           Start
         </Button>
@@ -240,6 +290,16 @@ export function ExamQuiz({ deckSlug, title }: { deckSlug: string; title: string 
           {save.index + 1} / {save.ids.length} · Restart
         </button>
       </div>
+      {allowShuffle ? (
+        <button
+          type="button"
+          className="min-h-11 self-start rounded-lg border border-stone-300 bg-white px-3 text-sm text-stone-900"
+          onClick={flipShuffle}
+        >
+          Shuffle: {shuffleOn ? "on" : "off"}
+        </button>
+      ) : null}
+      {current.examTag ? <p className="font-mono text-xs text-stone-500">{current.examTag}</p> : null}
       <h1 className="text-lg leading-7 font-medium whitespace-pre-wrap text-stone-900">
         <ProtocolText text={prompt} />
       </h1>

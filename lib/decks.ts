@@ -7,6 +7,8 @@ import { STAMP_BOOK_CH69 } from "@/data/stamp-book-ch69";
 import { STAMP_BOOK_CH1012 } from "@/data/stamp-book-ch1012";
 import { CS166_FINAL_REVIEW } from "@/data/cs166-final-review";
 import { CS166_FINAL_SPR11 } from "@/data/cs166-final-spr11";
+import { CS166_MIDTERM_1 } from "@/data/cs166-midterm-1";
+import { CS166_MIDTERM_2 } from "@/data/cs166-midterm-2";
 import { FINAL_VARIANT_A } from "@/data/final-variant-a";
 import { FINAL_VARIANT_B } from "@/data/final-variant-b";
 import { HW_ASSIGNMENT_6 } from "@/data/hw-assignment-6";
@@ -62,6 +64,24 @@ const CS166_SECTIONS: DeckDefinition[] = [
     kind: "drill",
     description: "Stamp's final review with his official solutions: SSL, IKE, Kerberos, GSM, malware detection, heap and stack overflows, serial number patching, and linearization. Code shown in the cards.",
     questions: CS166_FINAL_REVIEW,
+  },
+  {
+    slug: "cs166/midterm-1",
+    courseSlug: "cs166",
+    section: "midterm-1",
+    title: "Midterm 1",
+    kind: "drill",
+    description: "This semester's CS166 Test 1 (crypto): integrity, stream and block ciphers, ECB and CBC, MAC, Feistel, RSA, knapsack, signatures, certificates, the birthday problem, and the class cryptocurrency. Multiple choice keeps the exam's A-D order. Notation: {X}Alice is Alice's public key, [Y]Alice is her private key, E(P, K) encrypts with a symmetric key, h is a secure hash.",
+    questions: CS166_MIDTERM_1,
+  },
+  {
+    slug: "cs166/midterm-2",
+    courseSlug: "cs166",
+    section: "midterm-2",
+    title: "Midterm 2",
+    kind: "drill",
+    description: "This semester's authentication exam (the file is also headed CS166 Test 1; the topics are Test 2): passwords, salt, biometrics, authorization, firewalls, network protocols, and Fiat-Shamir. Multiple choice keeps the exam's A-D order. Protocol diagrams are on the cards.",
+    questions: CS166_MIDTERM_2,
   },
   {
     slug: "cs166/final-spr11",
@@ -322,7 +342,7 @@ export const COURSES: Record<string, CourseDefinition> = {
   cs166: {
     slug: "cs166",
     title: "CS 166",
-    description: "Information Security. Final review, the Spring 2011 final, the Stamp book (Chapters 6 to 12), and the Test 2 practice sections.",
+    description: "Information Security. Final review, this semester's Midterm 1 and Midterm 2, the Spring 2011 final, the Stamp book (Chapters 6 to 12), and the Test 2 practice sections.",
     sections: CS166_SECTIONS,
   },
   cs156: {

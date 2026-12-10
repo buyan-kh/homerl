@@ -108,6 +108,48 @@ function Arrow({ x1, y1, x2, y2, color = LINE }: { x1: number; y1: number; x2: n
   );
 }
 
+function ProtocolFlow({
+  left,
+  right,
+  messages,
+}: {
+  left: string;
+  right: string;
+  messages: { dir: "ab" | "ba"; label: string }[];
+}) {
+  const width = 680;
+  const top = 48;
+  const gap = 58;
+  const height = top + Math.max(messages.length - 1, 0) * gap + 28;
+  const xL = 78;
+  const xR = 602;
+  return (
+    <Svg viewBox={`0 0 ${width} ${height}`}>
+      <Label x={xL} y={22}>
+        {left}
+      </Label>
+      <Label x={xR} y={22}>
+        {right}
+      </Label>
+      <line x1={xL} y1={30} x2={xL} y2={height - 8} stroke={LINE} strokeWidth={1.25} />
+      <line x1={xR} y1={30} x2={xR} y2={height - 8} stroke={LINE} strokeWidth={1.25} />
+      {messages.map((message, index) => {
+        const y = top + index * gap;
+        const toRight = message.dir === "ab";
+        return (
+          <g key={`${message.dir}-${index}`}>
+            <Arrow x1={toRight ? xL + 14 : xR - 14} y1={y} x2={toRight ? xR - 14 : xL + 14} y2={y} />
+            <rect x={145} y={y - 24} width={390} height={20} rx={4} fill="#ffffff" />
+            <Label x={340} y={y - 10} size={12} weight={500}>
+              {message.label}
+            </Label>
+          </g>
+        );
+      })}
+    </Svg>
+  );
+}
+
 const diagrams: Record<string, { alt: string; node: ReactNode }> = {
   "matmul-shapes": {
     alt: "Matrix multiply: X of shape B, T, d times W of shape d, h gives Y of shape B, T, h.",
@@ -701,6 +743,87 @@ const diagrams: Record<string, { alt: string; node: ReactNode }> = {
         <Box x={50} y={220} w={140} h={28} label="tokens out" />
         <path d="M190,24 C230,24 230,236 190,236" fill="none" stroke={ACCENT} strokeWidth={1.5} />
       </Svg>
+    ),
+  },
+  "mt2-19a": {
+    alt: "Alice sends Alice and E of K and RA under KAB. Bob replies RA and RB in the clear. Alice sends E of RB under KAB.",
+    node: (
+      <ProtocolFlow
+        left="Alice"
+        right="Bob"
+        messages={[
+          { dir: "ab", label: "Alice, E(K, RA, KAB)" },
+          { dir: "ba", label: "RA, RB" },
+          { dir: "ab", label: "E(RB, KAB)" },
+        ]}
+      />
+    ),
+  },
+  "mt2-19b": {
+    alt: "Alice sends her name and two separate encryptions, E of K and E of RA, both under KAB. Bob replies RA and RB. Alice sends E of RB under KAB.",
+    node: (
+      <ProtocolFlow
+        left="Alice"
+        right="Bob"
+        messages={[
+          { dir: "ab", label: "Alice, E(K, KAB), E(RA, KAB)" },
+          { dir: "ba", label: "RA, RB" },
+          { dir: "ab", label: "E(RB, KAB)" },
+        ]}
+      />
+    ),
+  },
+  "mt2-19b-attack": {
+    alt: "Trudy swaps the two ciphertexts. Bob replies with K in the clear, where RA should have been, followed by RB.",
+    node: (
+      <ProtocolFlow
+        left="Trudy"
+        right="Bob"
+        messages={[
+          { dir: "ab", label: "Alice, E(RA, KAB), E(K, KAB)" },
+          { dir: "ba", label: "K, RB" },
+        ]}
+      />
+    ),
+  },
+  "mt2-20a": {
+    alt: "Alice sends Alice, K, and her signature on T, encrypted to Bob. Bob replies with his signature on T+1, encrypted to Alice.",
+    node: (
+      <ProtocolFlow
+        left="Alice"
+        right="Bob"
+        messages={[
+          { dir: "ab", label: "{Alice, K, [T]Alice}Bob" },
+          { dir: "ba", label: "{[T+1]Bob}Alice" },
+        ]}
+      />
+    ),
+  },
+  "mt2-20b": {
+    alt: "Alice sends her name in the clear, then her signature on K and the timestamp T, encrypted to Bob. Bob replies with his signature on T+1, encrypted to Alice.",
+    node: (
+      <ProtocolFlow
+        left="Alice"
+        right="Bob"
+        messages={[
+          { dir: "ab", label: "Alice, {[K]Alice, T}Bob" },
+          { dir: "ba", label: "{[T+1]Bob}Alice" },
+        ]}
+      />
+    ),
+  },
+  "mt2-21": {
+    alt: "Fiat-Shamir: Alice sends x = r squared mod N, Bob sends a challenge bit e, Alice sends y = r times S to the e mod N.",
+    node: (
+      <ProtocolFlow
+        left="Alice"
+        right="Bob"
+        messages={[
+          { dir: "ab", label: "x = r^2 mod N" },
+          { dir: "ba", label: "e in {0, 1}" },
+          { dir: "ab", label: "y = r * S^e mod N" },
+        ]}
+      />
     ),
   },
 };

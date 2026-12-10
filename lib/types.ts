@@ -26,6 +26,8 @@ export type Question = {
   correctIndex?: number;
   /** When true, render each choice as a code block. */
   choicesAreCode?: boolean;
+  /** Keep A, B, C, D in source order. Exam decks need the printed letters. */
+  keepChoiceOrder?: boolean;
 };
 
 export type CardMemory = {

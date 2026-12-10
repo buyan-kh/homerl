@@ -173,6 +173,7 @@ export function Drill({ deckSlug }: DrillProps) {
   const plainText = deckDef?.notation === "plain";
   const questions = deckDef?.questions ?? [];
   const isMcDeck = deckIsMultipleChoice(questions);
+  const hasMixedChoices = !isMcDeck && questions.some(isMultipleChoice);
   const chapters = useMemo(() => uniqueChapters(questions), [questions]);
 
   const memory = useSyncExternalStore(
@@ -530,7 +531,9 @@ export function Drill({ deckSlug }: DrillProps) {
     const map: Record<string, number[]> = {};
     for (const question of fromPool) {
       if (isMultipleChoice(question)) {
-        map[question.id] = shuffleChoices(question).order;
+        map[question.id] = question.keepChoiceOrder
+          ? question.choices!.map((_, index) => index)
+          : shuffleChoices(question).order;
       }
     }
     setOptionMap(map);
@@ -726,7 +729,9 @@ export function Drill({ deckSlug }: DrillProps) {
         <p className="text-sm leading-6 text-muted-foreground">
           {isMcDeck
             ? "Tap one of four answers. Questions and the option order shuffle every time you start. Missed cards show up in a recap so you can retry just those. Explanations teach the idea after you answer. Your best score is saved in this browser."
-            : "Write an answer, reveal the model answer, and grade yourself. Missed questions come back more often."}
+            : hasMixedChoices
+              ? "Multiple choice cards show A through D in exam order. Tap a choice to reveal the justification. On the other cards, write an answer, then reveal the model answer."
+              : "Write an answer, reveal the model answer, and grade yourself. Missed questions come back more often."}
         </p>
         {isMcDeck && quizStats.attempts > 0 ? (
           <p className="text-sm leading-6 text-stone-800">

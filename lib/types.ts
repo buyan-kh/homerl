@@ -24,6 +24,8 @@ export type Question = {
   choices?: string[];
   /** 0-based index of the correct choice. */
   correctIndex?: number;
+  /** Select-all-that-apply: every correct choice. One entry behaves like correctIndex. */
+  correctIndices?: number[];
   /** When true, render each choice as a code block. */
   choicesAreCode?: boolean;
   /** Keep A, B, C, D in source order. Exam decks need the printed letters. */

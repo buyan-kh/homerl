@@ -6,6 +6,7 @@ import { REVIEW_VARIANT_C } from "@/data/review-variant-c";
 import { STAMP_BOOK_CH69 } from "@/data/stamp-book-ch69";
 import { STAMP_BOOK_CH1012 } from "@/data/stamp-book-ch1012";
 import { CS166_FINAL_REVIEW } from "@/data/cs166-final-review";
+import { CS166_FINAL_SPR11 } from "@/data/cs166-final-spr11";
 import { FINAL_VARIANT_A } from "@/data/final-variant-a";
 import { FINAL_VARIANT_B } from "@/data/final-variant-b";
 import { HW_ASSIGNMENT_6 } from "@/data/hw-assignment-6";
@@ -61,6 +62,15 @@ const CS166_SECTIONS: DeckDefinition[] = [
     kind: "drill",
     description: "Stamp's final review with his official solutions: SSL, IKE, Kerberos, GSM, malware detection, heap and stack overflows, serial number patching, and linearization. Code shown in the cards.",
     questions: CS166_FINAL_REVIEW,
+  },
+  {
+    slug: "cs166/final-spr11",
+    courseSlug: "cs166",
+    section: "final-spr11",
+    title: "Final Spring 2011",
+    kind: "drill",
+    description: "CS166-01 Final, Spring 2011, question 1 (9 points): the simplified SSL protocol. Part (a) is who is authenticated. Part (b) removes the nonces and sets K = h(S). Later problems from that exam were not publicly available.",
+    questions: CS166_FINAL_SPR11,
   },
   {
     slug: "cs166/final-variant-a",
@@ -312,7 +322,7 @@ export const COURSES: Record<string, CourseDefinition> = {
   cs166: {
     slug: "cs166",
     title: "CS 166",
-    description: "Information Security. Final review, the Stamp book (Chapters 6 to 12), and the Test 2 practice sections.",
+    description: "Information Security. Final review, the Spring 2011 final (question 1), the Stamp book (Chapters 6 to 12), and the Test 2 practice sections.",
     sections: CS166_SECTIONS,
   },
   cs156: {

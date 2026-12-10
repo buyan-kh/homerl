@@ -74,6 +74,19 @@ export function SectionHome({ courseSlug }: { courseSlug: string }) {
       <p className="font-mono text-xs tracking-wide text-stone-500 uppercase">homeRL</p>
       <h1 className="text-2xl font-semibold text-stone-900">{course.title}</h1>
       <p className="text-sm leading-6 text-muted-foreground">{course.description}</p>
+      {course.exams && course.exams.length > 0 ? (
+        <div className="flex w-full flex-col gap-2">
+          {course.exams.map((exam) => (
+            <Link
+              key={exam.href}
+              href={exam.href}
+              className="flex min-h-12 w-full items-center rounded-lg border border-stone-900 bg-stone-900 px-4 text-sm font-medium text-white"
+            >
+              {exam.label}
+            </Link>
+          ))}
+        </div>
+      ) : null}
       <div className="flex w-full flex-col gap-3">
         {course.sections.map((section) => (
           <SectionRow key={section.slug} section={section} />

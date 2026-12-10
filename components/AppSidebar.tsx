@@ -167,6 +167,20 @@ export function AppSidebar() {
                         <BookOpen />
                         <span>{course.title}</span>
                       </SidebarMenuButton>
+                      {course.exams && course.exams.length > 0 ? (
+                        <SidebarMenuSub>
+                          {course.exams.map((exam) => (
+                            <SidebarMenuSubItem key={exam.href}>
+                              <SidebarMenuSubButton
+                                isActive={pathname === exam.href}
+                                render={<Link href={exam.href} />}
+                              >
+                                <span className="truncate">{exam.label}</span>
+                              </SidebarMenuSubButton>
+                            </SidebarMenuSubItem>
+                          ))}
+                        </SidebarMenuSub>
+                      ) : null}
                       {course.sections.length > 0 ? (
                         <SidebarMenuSub>
                           {course.sections.map((section) => {

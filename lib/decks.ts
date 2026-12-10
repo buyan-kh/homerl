@@ -86,7 +86,7 @@ const CS166_SECTIONS: DeckDefinition[] = [
     section: "book-10-12",
     title: "Stamp Chapters 10 to 12",
     kind: "book",
-    description: "Study cards from Stamp's official Ch 10-12 slides: real-world protocols (SSH, SSL, IPsec, Kerberos, WEP, GSM), software flaws and malware, and insecurity in software. Filter by chapter.",
+    description: "The same Ch 10-12 slide cards that are in the Book section: real-world protocols (SSH, SSL, IPsec, Kerberos, WEP, GSM), software flaws and malware, and insecurity in software. Filter by chapter.",
     questions: STAMP_BOOK_CH1012,
   },
   {
@@ -147,10 +147,10 @@ const CS166_SECTIONS: DeckDefinition[] = [
     slug: "cs166/book",
     courseSlug: "cs166",
     section: "book",
-    title: "Stamp book, Chapters 6-9",
+    title: "Stamp book, Chapters 6-12",
     kind: "book",
-    description: "Original study cards from Stamp's 3rd edition, Chapters 6 through 9. Separate from the review decks.",
-    questions: STAMP_BOOK_CH69,
+    description: "Study cards from Stamp's 3rd edition, Chapters 6 through 12. Chapters 10 to 12 reuse the slide cards (SSH, SSL, IPsec, Kerberos, WEP, GSM, software flaws, malware, and insecurity in software). Filter by chapter. Separate from the review decks.",
+    questions: [...STAMP_BOOK_CH69, ...STAMP_BOOK_CH1012],
   },
   {
     slug: "cs166/homework",
@@ -312,7 +312,7 @@ export const COURSES: Record<string, CourseDefinition> = {
   cs166: {
     slug: "cs166",
     title: "CS 166",
-    description: "Information Security. Final review sections and Stamp Chapters 10 to 12, plus the Test 2 practice sections.",
+    description: "Information Security. Final review, the Stamp book (Chapters 6 to 12), and the Test 2 practice sections.",
     sections: CS166_SECTIONS,
   },
   cs156: {

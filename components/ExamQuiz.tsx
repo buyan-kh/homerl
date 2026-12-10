@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { CardDiagram, hasCardDiagram } from "@/components/CardDiagram";
 import { ProtocolText } from "@/components/ProtocolText";
 import { Button } from "@/components/ui/button-clean";
+import { TextArea } from "@/components/ui/text-area-clean";
 import { EXAM_KEYS } from "@/lib/exam-keys";
 import { getDeck } from "@/lib/decks";
 import type { Question } from "@/lib/types";
@@ -15,6 +16,7 @@ type Save = {
   ids: string[];
   index: number;
   marks: Record<string, Mark>;
+  drafts: Record<string, string>;
   phase: "quiz" | "score";
 };
 
@@ -28,6 +30,7 @@ function readSave(deckSlug: string): Save | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Save;
     if (!parsed || !Array.isArray(parsed.ids) || typeof parsed.marks !== "object") return null;
+    if (!parsed.drafts || typeof parsed.drafts !== "object") parsed.drafts = {};
     return parsed;
   } catch {
     return null;
@@ -67,14 +70,20 @@ export function ExamQuiz({ deckSlug, title }: { deckSlug: string; title: string 
     );
   }
 
-  function start(ids: string[]) {
+  function start(ids: string[], keepDrafts: boolean) {
     setRevealed(false);
     setMore(false);
-    setSave({ ids, index: 0, marks: {}, phase: ids.length ? "quiz" : "score" });
+    setSave({
+      ids,
+      index: 0,
+      marks: {},
+      drafts: keepDrafts ? (save?.drafts ?? {}) : {},
+      phase: ids.length ? "quiz" : "score",
+    });
   }
 
   function restart() {
-    start(questions.map((question) => question.id));
+    start(questions.map((question) => question.id), false);
   }
 
   const current = save && save.phase === "quiz" ? byId.get(save.ids[save.index] ?? "") : undefined;
@@ -125,7 +134,7 @@ export function ExamQuiz({ deckSlug, title }: { deckSlug: string; title: string 
           {got} got it, {missed.length} missed.
         </p>
         {missed.length > 0 ? (
-          <Button type="button" className="min-h-12 w-full" onClick={() => start(missed)}>
+          <Button type="button" className="min-h-12 w-full" onClick={() => start(missed, true)}>
             Retry missed ({missed.length})
           </Button>
         ) : null}
@@ -191,9 +200,32 @@ export function ExamQuiz({ deckSlug, title }: { deckSlug: string; title: string 
       ) : null}
       {hasCardDiagram(current.diagram) ? <CardDiagram diagram={current.diagram} /> : null}
 
+      <TextArea
+        label="Your answer"
+        hint="Not graded."
+        value={save.drafts[current.id] ?? ""}
+        minRows={4}
+        maxRows={12}
+        readOnly={revealed}
+        className={revealed ? "hidden" : undefined}
+        autoComplete="off"
+        enterKeyHint="done"
+        style={{ fontSize: "16px", lineHeight: "24px", scrollMarginBottom: "7rem" }}
+        onChange={(event) => {
+          const text = event.target.value;
+          setSave((prev) =>
+            prev ? { ...prev, drafts: { ...(prev.drafts ?? {}), [current.id]: text } } : prev,
+          );
+        }}
+      />
+
       {revealed ? (
         <div className="flex flex-col gap-3 rounded-lg border border-stone-200 bg-white p-4">
-          <h2 className="text-sm font-semibold text-stone-900">Answer</h2>
+          <h2 className="text-sm font-semibold text-stone-900">You wrote</h2>
+          <p className="text-base leading-7 whitespace-pre-wrap text-stone-800">
+            {(save.drafts[current.id] ?? "").trim() ? save.drafts[current.id] : "Nothing yet."}
+          </p>
+          <h2 className="border-t border-stone-200 pt-3 text-sm font-semibold text-stone-900">Answer</h2>
           <p className="text-base leading-7 whitespace-pre-wrap text-stone-900">
             <ProtocolText text={keyText} />
           </p>

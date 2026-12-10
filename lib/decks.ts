@@ -51,11 +51,17 @@ export type DeckDefinition = {
   questions: Question[];
 };
 
+export type CourseExam = {
+  href: string;
+  label: string;
+};
+
 export type CourseDefinition = {
   slug: string;
   title: string;
   description: string;
   sections: DeckDefinition[];
+  exams?: CourseExam[];
 };
 
 const CS166_SECTIONS: DeckDefinition[] = [
@@ -346,6 +352,11 @@ export const COURSES: Record<string, CourseDefinition> = {
     slug: "cs166",
     title: "CS 166",
     description: "Information Security. Final review, this semester's Midterm 1 and Midterm 2, the Spring 2011 final, the Stamp book (Chapters 6 to 12), and the Test 2 practice sections.",
+    exams: [
+      { href: "/cs166/final-spr11/exam", label: "Exam: Spring 2011 Final" },
+      { href: "/cs166/midterm-1/exam", label: "Exam: Midterm 1" },
+      { href: "/cs166/midterm-2/exam", label: "Exam: Midterm 2" },
+    ],
     sections: CS166_SECTIONS,
   },
   cs156: {

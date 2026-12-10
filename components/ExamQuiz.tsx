@@ -17,6 +17,7 @@ type Save = {
   index: number;
   marks: Record<string, Mark>;
   drafts: Record<string, string>;
+  picks: Record<string, number[]>;
   phase: "quiz" | "score";
 };
 
@@ -31,6 +32,7 @@ function readSave(deckSlug: string): Save | null {
     const parsed = JSON.parse(raw) as Save;
     if (!parsed || !Array.isArray(parsed.ids) || typeof parsed.marks !== "object") return null;
     if (!parsed.drafts || typeof parsed.drafts !== "object") parsed.drafts = {};
+    if (!parsed.picks || typeof parsed.picks !== "object") parsed.picks = {};
     return parsed;
   } catch {
     return null;
@@ -42,6 +44,20 @@ function writeSave(deckSlug: string, save: Save | null) {
   else localStorage.setItem(storageKey(deckSlug), JSON.stringify(save));
 }
 
+function correctSet(question: Question): number[] {
+  if (question.correctIndices && question.correctIndices.length > 0) return question.correctIndices;
+  if (typeof question.correctIndex === "number") return [question.correctIndex];
+  return [];
+}
+
+function isChoice(question: Question): boolean {
+  return Array.isArray(question.choices) && question.choices.length >= 2 && correctSet(question).length > 0;
+}
+
+function isSelectAll(question: Question): boolean {
+  return (question.correctIndices?.length ?? 0) > 1;
+}
+
 export function ExamQuiz({ deckSlug, title }: { deckSlug: string; title: string }) {
   const deck = getDeck(deckSlug);
   const questions = deck?.questions ?? [];
@@ -51,6 +67,7 @@ export function ExamQuiz({ deckSlug, title }: { deckSlug: string; title: string 
   const [ready, setReady] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [more, setMore] = useState(false);
+  const [pending, setPending] = useState<number[]>([]);
 
   useEffect(() => {
     setSave(readSave(deckSlug));
@@ -78,6 +95,7 @@ export function ExamQuiz({ deckSlug, title }: { deckSlug: string; title: string 
       index: 0,
       marks: {},
       drafts: keepDrafts ? (save?.drafts ?? {}) : {},
+      picks: {},
       phase: ids.length ? "quiz" : "score",
     });
   }
@@ -88,6 +106,14 @@ export function ExamQuiz({ deckSlug, title }: { deckSlug: string; title: string 
 
   const current = save && save.phase === "quiz" ? byId.get(save.ids[save.index] ?? "") : undefined;
 
+  useEffect(() => {
+    setMore(false);
+    setPending([]);
+    if (!current || !save) return;
+    if (isChoice(current) && save.marks[current.id]) setRevealed(true);
+    else setRevealed(false);
+  }, [current?.id]);
+
   function mark(value: Mark) {
     if (!save || !current) return;
     const marks = { ...save.marks, [current.id]: value };
@@ -96,6 +122,46 @@ export function ExamQuiz({ deckSlug, title }: { deckSlug: string; title: string 
     setMore(false);
     if (next >= save.ids.length) setSave({ ...save, marks, phase: "score" });
     else setSave({ ...save, marks, index: next });
+  }
+
+  function advance() {
+    if (!save) return;
+    const next = save.index + 1;
+    setMore(false);
+    if (next >= save.ids.length) setSave({ ...save, phase: "score" });
+    else setSave({ ...save, index: next });
+  }
+
+  function pickOne(index: number) {
+    if (!save || !current || revealed || !isChoice(current) || isSelectAll(current)) return;
+    const right = correctSet(current);
+    const value: Mark = right.length === 1 && right[0] === index ? "got" : "missed";
+    setSave({
+      ...save,
+      picks: { ...(save.picks ?? {}), [current.id]: [index] },
+      marks: { ...save.marks, [current.id]: value },
+    });
+    setRevealed(true);
+  }
+
+  function togglePending(index: number) {
+    if (revealed) return;
+    setPending((prev) => (prev.includes(index) ? prev.filter((item) => item !== index) : [...prev, index]));
+  }
+
+  function checkMany() {
+    if (!save || !current || revealed || !isSelectAll(current)) return;
+    const right = correctSet(current);
+    const chosen = [...pending].sort((a, b) => a - b);
+    const wanted = [...right].sort((a, b) => a - b);
+    const value: Mark =
+      chosen.length === wanted.length && chosen.every((item, i) => item === wanted[i]) ? "got" : "missed";
+    setSave({
+      ...save,
+      picks: { ...(save.picks ?? {}), [current.id]: chosen },
+      marks: { ...save.marks, [current.id]: value },
+    });
+    setRevealed(true);
   }
 
   if (!ready || !save) {
@@ -159,6 +225,10 @@ export function ExamQuiz({ deckSlug, title }: { deckSlug: string; title: string 
   const exam = keys[current.id];
   const prompt = exam?.prompt ?? current.prompt;
   const keyText = exam?.key ?? current.answer;
+  const choice = isChoice(current);
+  const selectAll = choice && isSelectAll(current);
+  const picked = save.picks?.[current.id] ?? [];
+  const right = correctSet(current);
 
   return (
     <div className="mx-auto flex w-full max-w-lg flex-col gap-4 pb-28">
@@ -173,23 +243,35 @@ export function ExamQuiz({ deckSlug, title }: { deckSlug: string; title: string 
       <h1 className="text-lg leading-7 font-medium whitespace-pre-wrap text-stone-900">
         <ProtocolText text={prompt} />
       </h1>
-      {current.choices && current.choices.length > 0 ? (
-        <ol className="flex list-none flex-col gap-2 p-0">
-          {current.choices.map((choice, index) => {
-            const correct = revealed && index === current.correctIndex;
+      {choice && current.choices ? (
+        <div className="flex w-full flex-col gap-2" role={selectAll ? "group" : "radiogroup"} aria-label="Answer choices">
+          {current.choices.map((option, index) => {
+            const letter = String.fromCharCode(65 + index);
+            const on = selectAll ? (revealed ? picked.includes(index) : pending.includes(index)) : picked.includes(index);
+            const isRight = right.includes(index);
+            let tone = "border-stone-300 bg-white text-stone-900 active:bg-stone-50";
+            if (revealed && isRight) tone = "border-emerald-600 bg-emerald-50 text-stone-900";
+            else if (revealed && on && !isRight) tone = "border-red-600 bg-red-50 text-stone-900";
+            else if (!revealed && on) tone = "border-stone-900 bg-stone-50 text-stone-900";
+            else if (revealed) tone = "border-stone-200 bg-white text-stone-500";
             return (
-              <li
-                key={choice}
-                className={`rounded-lg border px-3 py-3 text-sm leading-6 ${
-                  correct ? "border-emerald-600 bg-emerald-50" : "border-stone-200 bg-white"
-                }`}
+              <button
+                key={`${current.id}-${index}`}
+                type="button"
+                aria-pressed={selectAll ? on : undefined}
+                onClick={() => (selectAll ? togglePending(index) : pickOne(index))}
+                className={`flex min-h-14 w-full items-start gap-3 rounded-lg border px-3 py-3 text-left text-base leading-6 ${tone}`}
               >
-                <span className="mr-2 font-mono text-xs text-stone-500">{String.fromCharCode(65 + index)}.</span>
-                <ProtocolText text={choice} />
-              </li>
+                <span className="mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-md border border-current/20 font-mono text-sm font-semibold">
+                  {letter}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <ProtocolText text={option} />
+                </span>
+              </button>
             );
           })}
-        </ol>
+        </div>
       ) : null}
       {current.promptImage ? (
         <img
@@ -200,6 +282,7 @@ export function ExamQuiz({ deckSlug, title }: { deckSlug: string; title: string 
       ) : null}
       {hasCardDiagram(current.diagram) ? <CardDiagram diagram={current.diagram} /> : null}
 
+      {choice ? null : (
       <TextArea
         label="Your answer"
         hint="Not graded."
@@ -218,14 +301,19 @@ export function ExamQuiz({ deckSlug, title }: { deckSlug: string; title: string 
           );
         }}
       />
+      )}
 
       {revealed ? (
         <div className="flex flex-col gap-3 rounded-lg border border-stone-200 bg-white p-4">
-          <h2 className="text-sm font-semibold text-stone-900">You wrote</h2>
-          <p className="text-base leading-7 whitespace-pre-wrap text-stone-800">
-            {(save.drafts[current.id] ?? "").trim() ? save.drafts[current.id] : "Nothing yet."}
-          </p>
-          <h2 className="border-t border-stone-200 pt-3 text-sm font-semibold text-stone-900">Answer</h2>
+          {choice ? null : (
+            <>
+              <h2 className="text-sm font-semibold text-stone-900">You wrote</h2>
+              <p className="text-base leading-7 whitespace-pre-wrap text-stone-800">
+                {(save.drafts[current.id] ?? "").trim() ? save.drafts[current.id] : "Nothing yet."}
+              </p>
+            </>
+          )}
+          <h2 className={`text-sm font-semibold text-stone-900 ${choice ? "" : "border-t border-stone-200 pt-3"}`}>Answer</h2>
           <p className="text-base leading-7 whitespace-pre-wrap text-stone-900">
             <ProtocolText text={keyText} />
           </p>
@@ -250,9 +338,18 @@ export function ExamQuiz({ deckSlug, title }: { deckSlug: string; title: string 
         </div>
       ) : null}
 
+      {choice && !selectAll && !revealed ? null : (
       <div className="fixed inset-x-0 bottom-0 z-10 border-t border-stone-200 bg-white/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm">
         <div className="mx-auto flex w-full max-w-lg gap-2 pr-28 sm:pr-0">
-          {revealed ? (
+          {choice && selectAll && !revealed ? (
+            <Button type="button" className="min-h-12 w-full" onClick={checkMany}>
+              Check
+            </Button>
+          ) : choice && !revealed ? null : revealed && choice ? (
+            <Button type="button" className="min-h-12 w-full" onClick={advance}>
+              {save.index + 1 >= save.ids.length ? "See score" : "Next"}
+            </Button>
+          ) : revealed ? (
             <>
               <Button type="button" variant="secondary" className="min-h-12 flex-1" onClick={() => mark("missed")}>
                 Missed it
@@ -268,6 +365,7 @@ export function ExamQuiz({ deckSlug, title }: { deckSlug: string; title: string 
           )}
         </div>
       </div>
+      )}
     </div>
   );
 }

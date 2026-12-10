@@ -15,6 +15,9 @@ import { HW_ASSIGNMENT_6 } from "@/data/hw-assignment-6";
 import { HW_ASSIGNMENT_7 } from "@/data/hw-assignment-7";
 import { HW_ASSIGNMENT_8 } from "@/data/hw-assignment-8";
 import { HW_ASSIGNMENT_9 } from "@/data/hw-assignment-9";
+import { HW_ASSIGNMENT_10 } from "@/data/hw-assignment-10";
+import { HW_ASSIGNMENT_11 } from "@/data/hw-assignment-11";
+import { HW_ASSIGNMENT_12 } from "@/data/hw-assignment-12";
 import { STAMP_OLDER_REVIEW } from "@/data/stamp-older-review";
 import { LLM_P1_FOUNDATIONS } from "@/data/llm-p1-foundations";
 import { LLM_P2_KERNELS } from "@/data/llm-p2-kernels";
@@ -186,10 +189,10 @@ const CS166_SECTIONS: DeckDefinition[] = [
     slug: "cs166/homework",
     courseSlug: "cs166",
     section: "homework",
-    title: "Homework 6-9 (book problems)",
+    title: "Homework 6-12 (book problems)",
     kind: "book",
-    description: "Worked solutions to Assignments 6 to 9: the assigned Stamp end-of-chapter problems, extra credit included. Filter by chapter.",
-    questions: [...HW_ASSIGNMENT_6, ...HW_ASSIGNMENT_7, ...HW_ASSIGNMENT_8, ...HW_ASSIGNMENT_9],
+    description: "Worked solutions to Assignments 6 to 12: the assigned Stamp end-of-chapter problems, extra credit included. Filter by chapter.",
+    questions: [...HW_ASSIGNMENT_6, ...HW_ASSIGNMENT_7, ...HW_ASSIGNMENT_8, ...HW_ASSIGNMENT_9, ...HW_ASSIGNMENT_10, ...HW_ASSIGNMENT_11, ...HW_ASSIGNMENT_12],
   },
 ];
 

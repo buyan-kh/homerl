@@ -63,6 +63,16 @@ export function MixedDrillView() {
             {round.problem.title}
           </a>
           <p className="text-sm leading-6 text-stone-600">Which pattern is this?</p>
+          {revealed ? (
+            <div className="flex flex-col gap-3 rounded-lg border border-stone-200 bg-white p-4">
+              <p className="text-sm leading-6 text-stone-800">
+                {correct ? "Correct." : "Not that one."} Pattern: {MASTERY_PATTERN_BY_ID[round.problem.patternId]?.title}.
+              </p>
+              <Button type="button" className="min-h-12 w-full" onClick={() => deal(round.problem.id)}>
+                Next problem
+              </Button>
+            </div>
+          ) : null}
           <div className="flex w-full flex-col gap-2">
             {round.choices.map((id) => {
               const pattern = MASTERY_PATTERN_BY_ID[id];
@@ -89,16 +99,6 @@ export function MixedDrillView() {
               );
             })}
           </div>
-          {revealed ? (
-            <div className="flex flex-col gap-3 rounded-lg border border-stone-200 bg-white p-4">
-              <p className="text-sm leading-6 text-stone-800">
-                {correct ? "Correct." : "Not that one."} Pattern: {MASTERY_PATTERN_BY_ID[round.problem.patternId]?.title}.
-              </p>
-              <Button type="button" className="min-h-12 w-full" onClick={() => deal(round.problem.id)}>
-                Next problem
-              </Button>
-            </div>
-          ) : null}
         </div>
       )}
     </MasteryShell>

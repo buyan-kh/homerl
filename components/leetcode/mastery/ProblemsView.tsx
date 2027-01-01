@@ -20,10 +20,9 @@ function difficultyClass(difficulty: string) {
 
 export function ProblemsView() {
   const state = useMastery();
-  const solved = MASTERY_PROBLEMS.filter((problem) => {
-    const status = state.problems[problem.id];
-    return status === "solved" || status === "solved-with-help";
-  }).length;
+  const clean = MASTERY_PROBLEMS.filter((problem) => state.problems[problem.id] === "solved").length;
+  const helped = MASTERY_PROBLEMS.filter((problem) => state.problems[problem.id] === "solved-with-help").length;
+  const failed = MASTERY_PROBLEMS.filter((problem) => state.problems[problem.id] === "failed").length;
 
   return (
     <MasteryShell
@@ -31,7 +30,7 @@ export function ProblemsView() {
       description="NeetCode 150 problems grouped by pattern. Open the LeetCode link, then mark solved, solved with help, or failed. Help and fails go into spaced review."
     >
       <p className="font-mono text-xs text-stone-500">
-        {solved} of {MASTERY_PROBLEMS.length} marked solved
+        {clean} solved · {helped} with help · {failed} failed · {MASTERY_PROBLEMS.length} total
       </p>
       {MASTERY_PATTERNS.map((pattern) => {
         const problems = MASTERY_PROBLEMS.filter((problem) => problem.patternId === pattern.id);

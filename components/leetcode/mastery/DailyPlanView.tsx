@@ -13,6 +13,7 @@ import {
   pickEncodeProblem,
   pickInterleaveProblem,
   saveDailyPlan,
+  seenPatternIds,
   type DailyPlan,
 } from "@/lib/leetcode-mastery";
 
@@ -206,8 +207,10 @@ export function DailyPlanView() {
               </Button>
             )}
           </>
-        ) : (
+        ) : seenPatternIds(state).length === 0 ? (
           <p className="text-sm leading-6 text-stone-600">Grade a flashcard or mark a problem so at least one pattern counts as seen.</p>
+        ) : (
+          <p className="text-sm leading-6 text-stone-600">Pick a mixed problem from the patterns you have already seen.</p>
         )}
         <Button type="button" variant="secondary" className="min-h-11 self-start" onClick={startInterleave}>
           {interleave ? "Pick another mixed problem" : "Pick a mixed problem"}

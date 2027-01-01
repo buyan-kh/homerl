@@ -38,6 +38,7 @@ import { deckIsMultipleChoice } from "@/lib/quiz";
 import { deckStats } from "@/lib/scheduler";
 import { clearMemory, loadMemory } from "@/lib/storage";
 import { clearAllLcProgress } from "@/lib/leetcode-progress";
+import { clearMasteryProgress } from "@/lib/leetcode-mastery";
 
 const PROFILE_NAME_KEY = "homerl-profile-name";
 const PROFILE_EMAIL_KEY = "homerl-profile-email";
@@ -111,6 +112,7 @@ export function AppSidebar() {
       }
     }
     clearAllLcProgress();
+    clearMasteryProgress();
     router.refresh();
   }
 

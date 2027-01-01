@@ -314,15 +314,75 @@ const LLM_SECTIONS: DeckDefinition[] = [
   },
 ];
 
-const LEETCODE_SECTIONS: DeckDefinition[] = LEETCODE_LEVELS.map((level) => ({
-  slug: `leetcode/${level.slug}`,
-  courseSlug: "leetcode",
-  section: level.slug,
-  title: level.title,
-  kind: "code" as const,
-  description: level.description,
-  questions: [],
-}));
+const LEETCODE_MASTERY_SECTIONS: DeckDefinition[] = [
+  {
+    slug: "leetcode/daily",
+    courseSlug: "leetcode",
+    section: "daily",
+    title: "Daily plan",
+    kind: "code",
+    description: "Prime, encode, retrieve, interleave, then log mistakes.",
+    questions: [],
+  },
+  {
+    slug: "leetcode/flashcards",
+    courseSlug: "leetcode",
+    section: "flashcards",
+    title: "Pattern flashcards",
+    kind: "code",
+    description: "Recognition cues, Python templates, and self-grading for the core patterns.",
+    questions: [],
+  },
+  {
+    slug: "leetcode/problems",
+    courseSlug: "leetcode",
+    section: "problems",
+    title: "Problem list",
+    kind: "code",
+    description: "NeetCode 150 problems grouped by pattern, with LeetCode links.",
+    questions: [],
+  },
+  {
+    slug: "leetcode/review",
+    courseSlug: "leetcode",
+    section: "review",
+    title: "Due today",
+    kind: "code",
+    description: "Spaced review for missed cards and shaky problems.",
+    questions: [],
+  },
+  {
+    slug: "leetcode/mistakes",
+    courseSlug: "leetcode",
+    section: "mistakes",
+    title: "Mistake log",
+    kind: "code",
+    description: "Mistake types and one-line fixes from each attempt.",
+    questions: [],
+  },
+  {
+    slug: "leetcode/drill",
+    courseSlug: "leetcode",
+    section: "drill",
+    title: "Mixed drill",
+    kind: "code",
+    description: "Guess the pattern on a random problem from unlocked patterns.",
+    questions: [],
+  },
+];
+
+const LEETCODE_SECTIONS: DeckDefinition[] = [
+  ...LEETCODE_MASTERY_SECTIONS,
+  ...LEETCODE_LEVELS.map((level) => ({
+    slug: `leetcode/${level.slug}`,
+    courseSlug: "leetcode",
+    section: level.slug,
+    title: level.title,
+    kind: "code" as const,
+    description: level.description,
+    questions: [],
+  })),
+];
 
 
 const CS156_SECTIONS: DeckDefinition[] = [
@@ -376,7 +436,7 @@ export const COURSES: Record<string, CourseDefinition> = {
   leetcode: {
     slug: "leetcode",
     title: "LeetCode",
-    description: "Coding practice that runs Python right in the browser. Levels 1 to 3 are bite-sized drills for Python fluency, 4 to 6 are easy problems you can break into small steps, 7 and 8 are medium, and 9 and 10 are hard.",
+    description: "Pattern flashcards, a NeetCode 150 problem list, spaced review, a daily plan, a mistake log, and mixed drills, plus coding levels that run Python in the browser.",
     sections: LEETCODE_SECTIONS,
   },
 };

@@ -94,7 +94,7 @@ export function clearAllLcProgress() {
   try {
     for (let i = localStorage.length - 1; i >= 0; i--) {
       const key = localStorage.key(i);
-      if (key && (key === KEY || key.startsWith(CODE_PREFIX))) localStorage.removeItem(key);
+      if (key && (key === KEY || key === "homerl-leetcode-mastery-v1" || key.startsWith(CODE_PREFIX))) localStorage.removeItem(key);
     }
   } catch {
     // ignore
